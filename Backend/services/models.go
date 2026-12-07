@@ -3,7 +3,7 @@ package services
 import (
 	"context"
 	"log"
-
+	"sync"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 type LoadBalancer struct {
@@ -17,15 +17,24 @@ type LoadBalancer struct {
 type Request struct {
 	ID             int  `json:"id,omitempty" bson:"_id,omitempty"`
 	ProcessingTime int  `json:"time_required" bson:"time_required"`
-	CreatedAt      int  `json:"created_at bson:created_at"`
-	Exprired       bool `json:"expired" bson:"expired"`
+	CreatedAt      int  `json:"created_at" bson:"created_at"`
+	RemainingWork  int  `json:"remaining_work" bson:"remaining_work"`
+	Expired       bool  `json:"expired" bson:"expired"`
 }
 
 type Server struct {
 	ID               int       `json:"id,omitempty" bson:"_id,omitempty"`
-	RequestCount     int       `json:"request_Count" bson:"request_Count"`
-	IncommingRequest []Request `json:"incomming_request" bson:"incomming_request"`
+	Active		     []Request `json:"active" bson:"active"`
+	
 	MaxRequests      int       `json:"max_request" bson:"max_request"`
+	Queued 		     []Request `json:"queued" bson:"queued"`
+
+}
+
+type Clock struct{
+	ID				int 		`json:"id,omitempty" bson:"_id,omitempty"`
+	Mu 				sync.Mutex  `json:"mu" bson:"mu"`
+	Tick 			int 		`json:"tick" bson:"tick"` 
 }
 
 var client *mongo.Client
@@ -47,7 +56,7 @@ func(r *Request) InsertRequest(Req Request) error {
 	_,err := collection.InsertOne(context.Background(),Request{
 		ProcessingTime : Req.ProcessingTime,
 		CreatedAt :  Req.CreatedAt, 
-		Exprired : Req.Exprired,
+		Expired : Req.Expired,
 	})
 	if err!=nil{
 		log.Println(err)
