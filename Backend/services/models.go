@@ -12,6 +12,7 @@ type LoadBalancer struct {
 	IncommingRequest []Request `json:"incomming_request" bson:"incomming_request"`
 	NoOfServNodes    int       `json:"no_of_servnodes" bson:"no_of_servnodes"`
 	ServNodes        []Server  `json:"server_nodes" bson:"server_nodes"`
+	RoundRobincount  int	   `json:"round_robin_count" bson:"round_robin_count"`
 }
 
 type Request struct {
